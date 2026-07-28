@@ -1,0 +1,10 @@
+# build artifacts
+*.so
+mr-out*
+/bin/
+
+# credentials and local data
+.env
+*.pem #privacy-enhanced-mails, a format to store cryptographic keys and certificates
+minio-data/
+
