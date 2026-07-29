@@ -8,6 +8,6 @@ mr-out*
 *.pem #privacy-enhanced-mails, a format to store cryptographic keys and certificates
 minio-data/
 
-#input files
-pg-*.txt
-
+#input and output files
+*.txt
+mr-*
