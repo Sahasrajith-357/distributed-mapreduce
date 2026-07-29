@@ -94,3 +94,15 @@ func (s *S3Store) List(prefix string) ([]string, error) {
 	}
 	return keys, nil
 }
+
+// Delete removes the object at key. Used by garbage collection.
+func (s *S3Store) Delete(key string) error {
+	_, err := s.client.DeleteObject(context.Background(), &s3.DeleteObjectInput{
+		Bucket: aws.String(s.bucket),
+		Key:    aws.String(key),
+	})
+	if err != nil {
+		return fmt.Errorf("delete %s: %w", key, err)
+	}
+	return nil
+}

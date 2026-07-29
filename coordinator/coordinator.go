@@ -78,3 +78,21 @@ func NewCoordinator(files []string, nReduce int) *Coordinator {
 	// until their task completes and reports keys which happens during runtime
 	return c
 }
+
+// BlessedFinalKeys returns the set of blessed final-output keys, once the job
+// is done. GC keeps exactly these and deletes everything else:
+// orphaned losers AND now-useless intermediate objects alike.
+func (c *Coordinator) BlessedFinalKeys() (map[string]bool, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.phase != PhaseDone {
+		return nil, false
+	}
+	keep := make(map[string]bool, len(c.reduceOutputKeys))
+	for _, k := range c.reduceOutputKeys {
+		if k != "" {
+			keep[k] = true
+		}
+	}
+	return keep, true
+}
