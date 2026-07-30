@@ -1,13 +1,18 @@
 # build artifacts
 *.so
-mr-out*
 /bin/
+
+# test / run outputs
+mr-out*
+mr-*-*
+dist-out/
+distributed*.txt
+sequential.txt
 
 # credentials and local data
 .env
-*.pem #privacy-enhanced-mails, a format to store cryptographic keys and certificates
+*.pem
 minio-data/
 
-#input and output files
-*.txt
-mr-*
+# go
+*.test
