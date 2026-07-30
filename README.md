@@ -53,7 +53,7 @@ Run the whole job with one command (starts the coordinator, waits for it to be r
 ```bash
 ./run.sh 4 wc.so  #./run.sh nreduce plugin
 ```
-
+The input files under `data/` are public-domain texts from Project Gutenberg, included so the examples run on clone.
 The coordinator prints the blessed output keys when the job finishes.
 
 ## Watching it survive crashes

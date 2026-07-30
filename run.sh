@@ -29,7 +29,7 @@ mc rm --recursive --force "local/${S3_BUCKET}/" 2>/dev/null || true
 
 # --- launch coordinator ---
 echo "starting coordinator..."
-./bin/coordinator -port "$PORT" -nreduce "$NREDUCE" -gc pg-*.txt &
+./bin/coordinator -port "$PORT" -nreduce "$NREDUCE" -gc data/pg-*.txt &
 COORD_PID=$!
 pids+=("$COORD_PID")
 
