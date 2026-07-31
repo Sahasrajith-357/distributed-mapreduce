@@ -16,3 +16,6 @@ minio-data/
 
 # go
 *.test
+
+#blog pics
+blog-elements/

@@ -108,7 +108,7 @@ These are deliberate choices to keep the focus on the core distributed systems p
 
 ## Design notes
 
-For the full story, including why the location registry disappears on a single machine and returns in the distributed setting, how duplicate execution is made harmless, and the failure-injection lessons learned while testing, see the accompanying blog post: [link].
+For the full story, including why the location registry disappears on a single machine and returns in the distributed setting, how duplicate execution is made harmless, and the failure-injection lessons learned while testing, see the accompanying blog post: [blog](https://concurrency-in-go.hashnode.dev/distributed-mapreduce-from-scratch).
 
 ## License
 
