@@ -1,0 +1,18 @@
+# build artifacts (rebuilt inside the image anyway)
+*.so
+/bin/
+bin/
+
+# test/run outputs
+mr-out*
+mr-*-*
+dist-out/
+distributed*.txt
+sequential.txt
+
+# local data and minio state
+minio-data/
+
+# git and docs don't belong in the build context
+.git/
+*.md
