@@ -1,4 +1,4 @@
-# build artifacts (rebuilt inside the image anyway)
+# build artifacts
 *.so
 /bin/
 bin/
@@ -7,6 +7,7 @@ bin/
 mr-out*
 mr-*-*
 dist-out/
+dist-docker-out/
 distributed*.txt
 sequential.txt
 

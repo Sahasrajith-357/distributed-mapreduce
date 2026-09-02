@@ -1,6 +1,7 @@
 # Distributed MapReduce
 
 A fault-tolerant MapReduce implementation in Go. A coordinator and a pool of workers run as separate processes and communicate over TCP. Intermediate and final data live in S3-compatible object storage (tested against MinIO locally, compatible with AWS S3 unchanged). The system tolerates workers crashing in the middle of a task, and it guarantees correct output by committing every write to a unique key and letting the coordinator bless exactly one winner per task.
+Fully containerized with a multi-stage Docker build (~240MB image) and a Docker Compose setup that orchestrates MinIO, the coordinator, and a scalable worker fleet.
 
 It is a from-scratch reimplementation built to understand the MapReduce paper by Dean and Ghemawat, extended from a single-machine model into a real distributed system that runs across processes over the network with a shared object store instead of a shared filesystem.
 
@@ -29,6 +30,28 @@ The classic word-count example is included. Map emits (word, "1") for every word
   for setup and inspection
 
 ## Quick start
+
+The entire system runs with one command using Docker. This starts MinIO, creates the bucket, launches the coordinator, and runs a pool of workers, all wired together automatically.
+
+```bash
+docker compose up --build --scale worker=4
+```
+
+The coordinator prints the final output locations when the job completes.
+
+### Watching it survive crashes
+
+The `crash.so` plugin runs the same word-count logic but randomly kills its own worker process mid-task, simulating machines that die during execution. Workers are restarted automatically (via an exit-code-aware restart policy), their abandoned tasks are reassigned after a timeout, and the job still completes with correct output:
+
+```bash
+PLUGIN=/app/crash.so docker compose up --build --scale worker=5
+```
+
+### Running without Docker
+
+If you prefer to run the components directly, see [manual setup](#manual-setup) below, which starts MinIO and the binaries by hand.
+
+## Manual Setup
 
 Start MinIO and create a bucket:
 

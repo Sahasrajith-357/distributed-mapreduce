@@ -66,7 +66,7 @@ services:
       - -coordinator
       - coordinator:1234
       - -plugin
-      - /app/wc.so
+      - ${PLUGIN:-/app/wc.so}
 
 volumes:
   minio-data:
