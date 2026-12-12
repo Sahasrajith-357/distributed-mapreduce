@@ -1,0 +1,30 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: worker
+  namespace: mapreduce
+spec:
+  parallelism: 4          # how many workers run at once
+  completions: 4          # Job done when 4 have exited 0 (all do, on TaskExit)
+  backoffLimit: 20        # failure budget: generous, so crash-testing doesn't abort the Job
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      restartPolicy: OnFailure   # crashed container restarts; clean exit completes
+      containers:
+        - name: worker
+          image: distributed-mapreduce
+          imagePullPolicy: IfNotPresent
+          args:
+            - /app/worker
+            - -coordinator
+            - coordinator:1234
+            - -plugin
+            - /app/wc.so
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: s3-credentials
