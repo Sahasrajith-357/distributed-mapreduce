@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: mapreduce
+data:
+  S3_ENDPOINT: "http://seaweedfs:8333"
+  S3_BUCKET: "mapreduce"
