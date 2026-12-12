@@ -22,19 +22,27 @@ type KeyValue struct {
 	Value string
 }
 
+const maxConnectRetries = 15 // ~30s of patience at 2s each
+
 // Run is the worker's main loop: request a task, do it, report, repeat.
 func Run(coordAddr string, store *s3store.S3Store,
 	mapf func(string, string) []KeyValue,
 	reducef func(string, []string) string) {
-
+	connectFailures := 0
 	for {
 		args := coordinator.RequestTaskArgs{}
 		reply := coordinator.RequestTaskReply{}
 		if !call(coordAddr, "Coordinator.RequestTask", &args, &reply) {
 			// Can't reach the coordinator: assume the job is over and exit.
-			return
+			connectFailures++
+			if connectFailures >= maxConnectRetries {
+				log.Printf("coordinator unreachable after %d tries; exiting", connectFailures)
+				return
+			}
+			time.Sleep(2 * time.Second) // coordinator may still be starting
+			continue
 		}
-
+		connectFailures = 0 // reset on any successful call
 		switch reply.Type {
 		case coordinator.TaskMap:
 			if keys, ok := doMap(store, reply, mapf); ok {
