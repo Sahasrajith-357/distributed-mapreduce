@@ -30,13 +30,41 @@ func main() {
 		log.Fatal(err)
 	}
 
-	inputKeys, err := store.List("input/") // discover input objects
-	if err != nil {
-		log.Fatal(err)
+	// after building the store from env, before NewCoordinator:
+	const inputCompleteMarker = "input/_COMPLETE"
+
+	var inputKeys []string
+	deadline := time.Now().Add(60 * time.Second)
+	for {
+		// Wait for the completion marker, not just any input object.
+		_, err := store.Get(inputCompleteMarker)
+		if err == nil {
+			// Marker present: input upload is finished. Now list the real inputs.
+			keys, listErr := store.List("input/")
+			if listErr != nil {
+				log.Printf("waiting: marker present but list failed: %v", listErr)
+			} else {
+				// Exclude the marker itself from the task set.
+				for _, k := range keys {
+					if k != inputCompleteMarker {
+						inputKeys = append(inputKeys, k)
+					}
+				}
+				if len(inputKeys) > 0 {
+					break
+				}
+				log.Printf("marker present but no input objects found")
+			}
+		} else {
+			log.Printf("waiting for input completion marker ...")
+		}
+
+		if time.Now().After(deadline) {
+			log.Fatalf("input not ready after 60s (no %s marker); did you seed the bucket?", inputCompleteMarker)
+		}
+		time.Sleep(2 * time.Second)
 	}
-	if len(inputKeys) == 0 {
-		log.Fatal("no input objects under input/ in bucket")
-	}
+
 	// main is the ONLY place that reads the environment. NO S3 store
 	// here, the coordinator is pure control plane and never touches object
 	// storage. (S3 config env vars exist for the workers.)
