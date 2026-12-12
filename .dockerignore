@@ -1,3 +1,8 @@
+# local secrets and environment files
+.env
+.env.*
+!.env.example
+
 # build artifacts
 *.so
 /bin/
@@ -13,7 +18,9 @@ sequential.txt
 
 # local data and minio state
 minio-data/
+data/
 
 # git and docs don't belong in the build context
 .git/
 *.md
+blog-elements/
