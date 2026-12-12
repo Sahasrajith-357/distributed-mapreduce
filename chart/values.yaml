@@ -9,7 +9,7 @@ worker:
   parallelism: 4          # how many workers run at once (the --scale knob)
   plugin: wc.so           # wc.so for normal runs, crash.so for fault-injection
   backoffLimit: 20        # Job failure budget; raise for heavy crash testing
-
+  
 # S3-compatible object store (SeaweedFS) connection.
 s3:
   endpoint: http://seaweedfs:8333

@@ -27,3 +27,4 @@ blog-elements/
 
 # manifests
 k8s/
+chart/
