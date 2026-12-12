@@ -17,16 +17,30 @@ func main() {
 	gc := flag.Bool("gc", false, "delete non-blessed objects after the job completes")
 	flag.Parse()
 
-	files := flag.Args() // input files: everything after the flags
-	if len(files) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: coordinator [-port :1234] [-nreduce 10] [-gc] file1 file2 ...")
-		os.Exit(1)
+	endpoint := os.Getenv("S3_ENDPOINT")
+	bucket := os.Getenv("S3_BUCKET")
+	accessKey := os.Getenv("AWS_ACCESS_KEY_ID")
+	secretKey := os.Getenv("AWS_SECRET_ACCESS_KEY")
+	if endpoint == "" || bucket == "" || accessKey == "" || secretKey == "" {
+		log.Fatal("S3_ENDPOINT, S3_BUCKET, AWS_ACCESS_KEY_ID, and AWS_SECRET_ACCESS_KEY must be set")
 	}
 
+	store, err := s3store.NewS3Store(endpoint, bucket, accessKey, secretKey) // from env
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	inputKeys, err := store.List("input/") // discover input objects
+	if err != nil {
+		log.Fatal(err)
+	}
+	if len(inputKeys) == 0 {
+		log.Fatal("no input objects under input/ in bucket")
+	}
 	// main is the ONLY place that reads the environment. NO S3 store
 	// here, the coordinator is pure control plane and never touches object
 	// storage. (S3 config env vars exist for the workers.)
-	c := coordinator.NewCoordinator(files, *nReduce)
+	c := coordinator.NewCoordinator(inputKeys, *nReduce)
 
 	go c.Sweep()
 
@@ -57,15 +71,6 @@ func main() {
 	// Post-job cleanup. main is the only place that touches storage, and only
 	// AFTER the job is done. the handlers and hot path never do.
 	if *gc {
-		store, err := s3store.NewS3Store(
-			os.Getenv("S3_ENDPOINT"),
-			os.Getenv("S3_BUCKET"),
-			os.Getenv("AWS_ACCESS_KEY_ID"),
-			os.Getenv("AWS_SECRET_ACCESS_KEY"),
-		)
-		if err != nil {
-			log.Fatalf("gc: s3 store: %v", err)
-		}
 		keep, _ := c.BlessedFinalKeys()
 		n, err := coordinator.GarbageCollect(store, keep)
 		if err != nil {

@@ -9,7 +9,6 @@ import (
 	"hash/fnv"
 	"log"
 	"net/rpc"
-	"os"
 	"sort"
 	"time"
 
@@ -88,9 +87,8 @@ func doMap(store *s3store.S3Store, reply coordinator.RequestTaskReply,
 	taskNum := reply.TaskNumber
 	nReduce := reply.NReduce
 
-	// Read the input file. It's a local file (the coordinator hands us its name).
-	// Input lives on the filesystem; only intermediate/output data lives in S3.
-	content, err := os.ReadFile(reply.InputFile)
+	// Input intermediate/output data all live in S3.
+	content, err := store.Get(reply.InputFile) // S3 key; returns []byte
 	if err != nil {
 		log.Printf("map %d: read %s: %v", taskNum, reply.InputFile, err)
 		return nil, false

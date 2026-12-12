@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: coordinator
+  namespace: mapreduce
+spec:
+  backoffLimit: 2          # if the coordinator crashes, retry up to 2 times
+  template:
+    metadata:
+      labels:
+        app: coordinator   # must match the Service selector
+    spec:
+      restartPolicy: Never # Job pods: Never or OnFailure, not Always
+      containers:
+        - name: coordinator
+          image: distributed-mapreduce
+          imagePullPolicy: IfNotPresent   # use the locally-loaded image, don't pull
+          args: ["/app/coordinator", "-port", ":1234", "-nreduce", "10", "-gc"]
+          ports:
+            - containerPort: 1234
+          envFrom:
+            - configMapRef:
+                name: app-config          # S3_ENDPOINT, S3_BUCKET
+            - secretRef:
+                name: s3-credentials      # AWS keys

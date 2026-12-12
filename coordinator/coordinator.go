@@ -57,8 +57,8 @@ type Coordinator struct {
 
 const taskTimeout = 10 * time.Second
 
-func NewCoordinator(files []string, nReduce int) *Coordinator {
-	nMap := len(files)
+func NewCoordinator(inputKeys []string, nReduce int) *Coordinator {
+	nMap := len(inputKeys)
 	c := &Coordinator{
 		nMap:             nMap,
 		nReduce:          nReduce,
@@ -68,10 +68,10 @@ func NewCoordinator(files []string, nReduce int) *Coordinator {
 		mapOutputKeys:    make([][]string, nMap),
 		reduceOutputKeys: make([]string, nReduce),
 	}
-	for i, f := range files {
+	for i, key := range inputKeys {
 		c.mapTasks[i] = Task{
 			State:     Idle,
-			InputFile: f,
+			InputFile: key,
 		}
 	}
 	// reduceTasks default to Idle (zero value). mapOutputKeys rows stay nil

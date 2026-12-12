@@ -24,3 +24,6 @@ data/
 .git/
 *.md
 blog-elements/
+
+# manifests
+k8s/
