@@ -1,0 +1,30 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: worker
+  namespace: mapreduce
+spec:
+  parallelism: {{ .Values.worker.parallelism }}
+  completions: {{ .Values.worker.parallelism }}
+  backoffLimit: {{ .Values.worker.backoffLimit }}
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: worker
+          image: {{ .Values.image | quote }}
+          imagePullPolicy: {{ .Values.imagePullPolicy | quote }}
+          args:
+            - /app/worker
+            - -coordinator
+            - coordinator:1234
+            - -plugin
+            - /app/{{ .Values.worker.plugin }}
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: s3-credentials

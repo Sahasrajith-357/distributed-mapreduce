@@ -1,0 +1,31 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: coordinator
+  namespace: mapreduce
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app: coordinator
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: coordinator
+          image: {{ .Values.image | quote }}
+          imagePullPolicy: {{ .Values.imagePullPolicy | quote }}
+          args:
+            - /app/coordinator
+            - -port
+            - ":1234"
+            - -nreduce
+            - {{ .Values.nReduce | quote }}
+            - -gc
+          ports:
+            - containerPort: 1234
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: s3-credentials
