@@ -91,9 +91,9 @@ func main() {
 	if !ok {
 		log.Fatal("done but no result keys")
 	}
-	fmt.Println("job complete. output objects:")
+	log.Println("job complete. output objects:")
 	for y, k := range keys {
-		fmt.Printf("  partition %d -> %s\n", y, k)
+		log.Printf("  partition %d -> %s\n", y, k)
 	}
 
 	// Post-job cleanup. main is the only place that touches storage, and only
