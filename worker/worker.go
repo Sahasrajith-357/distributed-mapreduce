@@ -22,7 +22,7 @@ type KeyValue struct {
 	Value string
 }
 
-const maxConnectRetries = 15 // ~30s of patience at 2s each
+const maxConnectRetries = 45 // ~90s at 2s each — exceeds coordinator's 60s input wait
 
 // Run is the worker's main loop: request a task, do it, report, repeat.
 func Run(coordAddr string, store *s3store.S3Store,

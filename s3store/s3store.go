@@ -34,7 +34,9 @@ func NewS3Store(endpoint, bucket, accessKey, secretKey string) (*S3Store, error)
 
 	client := s3.NewFromConfig(cfg, func(o *s3.Options) {
 		o.BaseEndpoint = aws.String(endpoint)
-		o.UsePathStyle = true // required for MinIO addressed by IP
+		o.UsePathStyle = true
+		o.RequestChecksumCalculation = aws.RequestChecksumCalculationWhenRequired
+		o.ResponseChecksumValidation = aws.ResponseChecksumValidationWhenRequired
 	})
 
 	return &S3Store{client: client, bucket: bucket}, nil
